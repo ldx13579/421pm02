@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+
+{% block title %}发布物品 - 旧物置换平台{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card p-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold">
+                        <i class="bi bi-plus-circle text-primary"></i> 发布闲置物品
+                    </h2>
+                    <p class="text-muted">填写物品信息，让更多人看到</p>
+                </div>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-lg-6 mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-tag me-1"></i> 物品名称 <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="title" class="form-control" 
+                                   placeholder="请输入物品名称（不超过100字）" required maxlength="100">
+                        </div>
+                        
+                        <div class="col-lg-6 mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-grid me-1"></i> 物品分类 <span class="text-danger">*</span>
+                            </label>
+                            <select name="category_id" class="form-select" required>
+                                <option value="">请选择分类</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}">{{ category.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-file-text me-1"></i> 物品描述 <span class="text-danger">*</span>
+                        </label>
+                        <textarea name="description" class="form-control" rows="5" 
+                                  placeholder="详细描述物品的状况、使用情况等信息" required></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-lg-6 mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-image me-1"></i> 物品图片
+                            </label>
+                            <div class="border border-dashed rounded p-4 text-center">
+                                <input type="file" name="image" class="form-control" 
+                                       accept="image/*">
+                                <small class="text-muted">支持 JPG、PNG、GIF 格式，大小不超过 16MB</small>
+                            </div>
+                        </div>
+                        
+                        <div class="col-lg-6 mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-geo-alt me-1"></i> 所在地
+                            </label>
+                            <input type="text" name="location" class="form-control" 
+                                   placeholder="例如：北京市朝阳区">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-heart me-1"></i> 想换什么
+                        </label>
+                        <input type="text" name="exchange_wish" class="form-control" 
+                               placeholder="描述您想要置换的物品类型（可选）">
+                        <small class="text-muted">例如：电子产品、书籍、家居用品等</small>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>提示：</strong>物品发布后需要管理员审核通过后才能展示在平台上。
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-upload"></i> 发布物品
+                        </button>
+                        <a href="{{ url_for('main.index') }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> 返回首页
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

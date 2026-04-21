@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}个人中心 - 旧物置换平台{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="sidebar">
+                <div class="text-center mb-4">
+                    <img src="{{ url_for('static', filename='uploads/' + (current_user.avatar if current_user.avatar else 'default_avatar.png')) }}" 
+                         class="avatar-lg mb-3" alt="{{ current_user.username }}">
+                    <h5 class="fw-bold">{{ current_user.username }}</h5>
+                    <small class="text-muted">
+                        <i class="bi bi-calendar"></i> 加入于 {{ current_user.created_at.strftime('%Y-%m-%d') }}
+                    </small>
+                </div>
+                
+                <hr>
+                
+                <h5><i class="bi bi-list"></i> 快捷导航</h5>
+                <div class="category-list">
+                    <a href="{{ url_for('user.profile') }}" class="active">
+                        <i class="bi bi-person"></i> 个人中心
+                    </a>
+                    <a href="{{ url_for('user.edit_profile') }}">
+                        <i class="bi bi-pencil"></i> 编辑资料
+                    </a>
+                    <a href="{{ url_for('user.change_password') }}">
+                        <i class="bi bi-lock"></i> 修改密码
+                    </a>
+                    <a href="{{ url_for('user.my_items') }}">
+                        <i class="bi bi-box"></i> 我的物品
+                    </a>
+                    <a href="{{ url_for('user.favorites') }}">
+                        <i class="bi bi-heart"></i> 我的收藏
+                    </a>
+                    <a href="{{ url_for('user.exchange_requests') }}">
+                        <i class="bi bi-arrow-left-right"></i> 置换申请
+                    </a>
+                    <a href="{{ url_for('user.notifications') }}">
+                        <i class="bi bi-bell"></i> 我的通知
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            <div class="card p-5">
+                <h3 class="fw-bold mb-4">
+                    <i class="bi bi-person-circle text-primary"></i> 个人信息
+                </h3>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <div class="d-flex align-items-center mb-4">
+                            <img src="{{ url_for('static', filename='uploads/' + (current_user.avatar if current_user.avatar else 'default_avatar.png')) }}" 
+                                 class="avatar-md me-4" alt="{{ current_user.username }}">
+                            <div>
+                                <h5 class="fw-bold">{{ current_user.username }}</h5>
+                                <p class="text-muted mb-0">
+                                    {% if current_user.is_admin %}
+                                    <span class="badge bg-danger"><i class="bi bi-gear"></i> 管理员</span>
+                                    {% else %}
+                                    <span class="badge bg-success"><i class="bi bi-person"></i> 普通用户</span>
+                                    {% endif %}
+                                    {% if current_user.is_active %}
+                                    <span class="badge bg-success ms-2">账号正常</span>
+                                    {% else %}
+                                    <span class="badge bg-danger ms-2">账号禁用</span>
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-6 mb-4">
+                        <h6 class="text-muted mb-2">用户名</h6>
+                        <p class="fw-bold">{{ current_user.username }}</p>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <h6 class="text-muted mb-2">邮箱</h6>
+                        <p class="fw-bold">{{ current_user.email }}</p>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <h6 class="text-muted mb-2">手机号</h6>
+                        <p class="fw-bold">{{ current_user.phone or '未设置' }}</p>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <h6 class="text-muted mb-2">收货地址</h6>
+                        <p class="fw-bold">{{ current_user.address or '未设置' }}</p>
+                    </div>
+                    <div class="col-md-6 mb-4">
+                        <h6 class="text-muted mb-2">注册时间</h6>
+                        <p class="fw-bold">{{ current_user.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="row">
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-primary text-white text-center p-3">
+                            <h4 class="fw-bold">{{ current_user.items.count() }}</h4>
+                            <small>发布物品</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-success text-white text-center p-3">
+                            <h4 class="fw-bold">{{ current_user.favorites.count() }}</h4>
+                            <small>收藏物品</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-warning text-white text-center p-3">
+                            <h4 class="fw-bold">{{ current_user.exchange_requests.count() }}</h4>
+                            <small>发起申请</small>
+                        </div>
+                    </div>
+                    <div class="col-md-3 mb-3">
+                        <div class="card bg-info text-white text-center p-3">
+                            <h4 class="fw-bold">{{ current_user.notifications.filter_by(is_read=False).count() }}</h4>
+                            <small>未读通知</small>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4">
+                    <a href="{{ url_for('user.edit_profile') }}" class="btn btn-primary">
+                        <i class="bi bi-pencil"></i> 编辑个人资料
+                    </a>
+                    <a href="{{ url_for('item.publish') }}" class="btn btn-success ms-2">
+                        <i class="bi bi-plus-circle"></i> 发布物品
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

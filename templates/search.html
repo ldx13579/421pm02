@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}浏览物品 - 旧物置换平台{% endblock %}
+
+{% block content %}
+<section class="hero-section py-4">
+    <div class="container">
+        <div class="search-box d-flex align-items-center">
+            <input type="text" id="searchInput" value="{{ keyword }}" 
+                   placeholder="搜索物品..." class="flex-grow-1">
+            <button class="btn btn-primary" onclick="doSearch()">
+                <i class="bi bi-search"></i>
+            </button>
+        </div>
+    </div>
+</section>
+
+<section class="container py-5">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="sidebar">
+                <h5><i class="bi bi-grid"></i> 物品分类</h5>
+                <div class="category-list">
+                    <a href="{{ url_for('main.search') }}" 
+                       class="{% if not selected_category %}active{% endif %}">
+                        <i class="bi bi-collection"></i> 全部物品
+                    </a>
+                    {% for category in categories %}
+                    <a href="{{ url_for('main.search', category_id=category.id) }}" 
+                       class="{% if selected_category == category.id %}active{% endif %}">
+                        {% if category.name == '电子产品' %}
+                        <i class="bi bi-laptop"></i>
+                        {% elif category.name == '家居用品' %}
+                        <i class="bi bi-house-door"></i>
+                        {% elif category.name == '书籍文具' %}
+                        <i class="bi bi-book"></i>
+                        {% elif category.name == '服装鞋帽' %}
+                        <i class="bi bi-bag"></i>
+                        {% elif category.name == '运动户外' %}
+                        <i class="bi bi-bicycle"></i>
+                        {% else %}
+                        <i class="bi bi-tag"></i>
+                        {% endif %}
+                        {{ category.name }}
+                    </a>
+                    {% endfor %}
+                </div>
+                
+                <hr class="my-4">
+                
+                <h5><i class="bi bi-stars"></i> 快捷操作</h5>
+                <div class="d-grid gap-2 mt-3">
+                    {% if current_user.is_authenticated %}
+                    <a href="{{ url_for('item.publish') }}" class="btn btn-primary">
+                        <i class="bi bi-plus-circle"></i> 发布物品
+                    </a>
+                    <a href="{{ url_for('user.my_items') }}" class="btn btn-outline-secondary">
+                        <i class="bi bi-box"></i> 我的物品
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('main.login') }}" class="btn btn-primary">
+                        <i class="bi bi-box-arrow-in-right"></i> 登录发布
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h4 class="fw-bold">
+                    {% if keyword %}
+                    <i class="bi bi-search text-primary"></i> 搜索: "{{ keyword }}"
+                    {% elif selected_category %}
+                    {% set cat = categories|selectattr('id', 'equalto', selected_category)|first %}
+                    <i class="bi bi-tag text-primary"></i> 分类: {{ cat.name if cat else '未知' }}
+                    {% else %}
+                    <i class="bi bi-collection text-primary"></i> 全部物品
+                    {% endif %}
+                    <span class="text-muted fw-normal fs-6">
+                        (共 {{ items.total }} 件)
+                    </span>
+                </h4>
+            </div>
+            
+            {% if items.total > 0 %}
+            <div class="row g-4">
+                {% for item in items.items %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card item-card h-100">
+                        <a href="{{ url_for('item.detail', item_id=item.id) }}" class="text-decoration-none">
+                            <img src="{{ url_for('static', filename='uploads/' + (item.image if item.image else 'default_item.png')) }}" 
+                                 class="card-img-top" alt="{{ item.title }}">
+                        </a>
+                        <div class="card-body">
+                            <a href="{{ url_for('item.detail', item_id=item.id) }}" class="text-decoration-none">
+                                <h5 class="card-title">{{ item.title }}</h5>
+                            </a>
+                            <p class="card-text">{{ item.description[:80] }}{% if item.description|length > 80 %}...{% endif %}</p>
+                            
+                            {% if item.exchange_wish %}
+                            <div class="mb-3">
+                                <small class="text-muted">
+                                    <i class="bi bi-heart me-1"></i> 想换: {{ item.exchange_wish }}
+                                </small>
+                            </div>
+                            {% endif %}
+                            
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="category-badge">{{ item.category.name }}</span>
+                                <small class="text-muted">
+                                    <i class="bi bi-eye"></i> {{ item.views }}
+                                </small>
+                            </div>
+                        </div>
+                        <div class="card-footer bg-transparent border-top-0 pt-0">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ url_for('static', filename='uploads/' + (item.owner.avatar if item.owner.avatar else 'default_avatar.png')) }}" 
+                                         class="avatar-sm me-2" alt="{{ item.owner.username }}">
+                                    <small class="text-muted">{{ item.owner.username }}</small>
+                                </div>
+                                <small class="text-muted">{{ item.created_at.strftime('%Y-%m-%d') }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            {% if items.pages > 1 %}
+            <nav class="mt-5">
+                <ul class="pagination justify-content-center">
+                    {% if items.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('main.search', page=items.prev_num, keyword=keyword, category_id=selected_category) }}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in items.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                        {% if page_num %}
+                            {% if items.page == page_num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                            {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('main.search', page=page_num, keyword=keyword, category_id=selected_category) }}">{{ page_num }}</a>
+                            </li>
+                            {% endif %}
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if items.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('main.search', page=items.next_num, keyword=keyword, category_id=selected_category) }}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+            {% endif %}
+            
+            {% else %}
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <h4>暂无物品</h4>
+                <p>
+                    {% if keyword %}
+                    没有找到与"{{ keyword }}"相关的物品
+                    {% else %}
+                    该分类下暂无物品
+                    {% endif %}
+                </p>
+                <a href="{{ url_for('main.search') }}" class="btn btn-primary">
+                    <i class="bi bi-arrow-left"></i> 返回全部
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function doSearch() {
+    const keyword = document.getElementById('searchInput').value;
+    const selectedCategory = {{ selected_category or 'null' }};
+    
+    let url = "{{ url_for('main.search') }}?";
+    if (keyword.trim()) {
+        url += "keyword=" + encodeURIComponent(keyword) + "&";
+    }
+    if (selectedCategory) {
+        url += "category_id=" + selectedCategory;
+    }
+    
+    window.location.href = url;
+}
+
+document.getElementById('searchInput').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        doSearch();
+    }
+});
+</script>
+{% endblock %}
