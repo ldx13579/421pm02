@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}发起置换 - 旧物置换平台{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card p-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold">
+                        <i class="bi bi-arrow-left-right text-primary"></i> 发起置换申请
+                    </h2>
+                    <p class="text-muted">向物品主人发起置换请求</p>
+                </div>
+                
+                <div class="mb-4 p-4 bg-light rounded">
+                    <h5 class="fw-bold mb-3">目标物品</h5>
+                    <div class="d-flex align-items-center">
+                        <img src="{{ get_item_image_url(item.image) }}" 
+                             class="img-thumbnail me-3" style="width: 100px; height: 100px; object-fit: cover;" alt="{{ item.title }}">
+                        <div>
+                            <h6 class="fw-bold mb-1">{{ item.title }}</h6>
+                            <p class="text-muted small mb-1">{{ item.description[:100] }}{% if item.description|length > 100 %}...{% endif %}</p>
+                            <p class="text-muted small mb-0">
+                                <i class="bi bi-person"></i> 物品主人: {{ item.owner.username }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <form method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-box me-1"></i> 您想用来置换的物品（可选）
+                        </label>
+                        {% if my_items %}
+                        <select name="offer_item_id" class="form-select">
+                            <option value="">不指定具体物品，协商决定</option>
+                            {% for my_item in my_items %}
+                            <option value="{{ my_item.id }}">{{ my_item.title }} ({{ my_item.category.name }})</option>
+                            {% endfor %}
+                        </select>
+                        {% else %}
+                        <div class="alert alert-info">
+                            <i class="bi bi-info-circle"></i> 
+                            您还没有发布任何可置换的物品。您可以不指定物品直接发起申请，或先<a href="{{ url_for('item.publish') }}" class="alert-link">发布物品</a>。
+                        </div>
+                        <input type="hidden" name="offer_item_id" value="">
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-chat-text me-1"></i> 留言（可选）
+                        </label>
+                        <textarea name="message" class="form-control" rows="4" 
+                                  placeholder="向物品主人介绍一下您的情况或询问更多信息..."></textarea>
+                        <small class="text-muted">这将帮助对方更好地了解您的置换意向</small>
+                    </div>
+                    
+                    <div class="alert alert-info">
+                        <i class="bi bi-info-circle"></i> 
+                        <strong>置换流程：</strong>
+                        <ol class="mb-0 mt-2">
+                            <li>您提交置换申请后，物品主人会收到通知</li>
+                            <li>物品主人可以选择接受或拒绝您的申请</li>
+                            <li>如果对方接受，你们可以通过平台约定具体的置换方式</li>
+                        </ol>
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-send"></i> 发送置换申请
+                        </button>
+                        <a href="{{ url_for('item.detail', item_id=item.id) }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> 返回物品详情
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
