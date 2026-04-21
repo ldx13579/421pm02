@@ -1,0 +1,122 @@
+{% extends "base.html" %}
+
+{% block title %}编辑物品 - 旧物置换平台{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card p-5">
+                <div class="text-center mb-4">
+                    <h2 class="fw-bold">
+                        <i class="bi bi-pencil text-primary"></i> 编辑物品信息
+                    </h2>
+                    <p class="text-muted">修改物品的详细信息</p>
+                </div>
+                
+                <form method="POST" enctype="multipart/form-data">
+                    <div class="row">
+                        <div class="col-lg-6 mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-tag me-1"></i> 物品名称 <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" name="title" class="form-control" 
+                                   value="{{ item.title }}" required maxlength="100">
+                        </div>
+                        
+                        <div class="col-lg-6 mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-grid me-1"></i> 物品分类 <span class="text-danger">*</span>
+                            </label>
+                            <select name="category_id" class="form-select" required>
+                                <option value="">请选择分类</option>
+                                {% for category in categories %}
+                                <option value="{{ category.id }}" {% if item.category_id == category.id %}selected{% endif %}>
+                                    {{ category.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-file-text me-1"></i> 物品描述 <span class="text-danger">*</span>
+                        </label>
+                        <textarea name="description" class="form-control" rows="5" required>{{ item.description }}</textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-lg-6 mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-image me-1"></i> 物品图片
+                            </label>
+                            {% if item.image %}
+                            <div class="mb-3">
+                                <img src="{{ url_for('static', filename='uploads/' + item.image) }}" 
+                                     class="img-thumbnail" style="max-height: 150px;" alt="当前图片">
+                            </div>
+                            {% endif %}
+                            <input type="file" name="image" class="form-control" accept="image/*">
+                            <small class="text-muted">留空则保持原图片不变</small>
+                        </div>
+                        
+                        <div class="col-lg-6 mb-4">
+                            <label class="form-label">
+                                <i class="bi bi-geo-alt me-1"></i> 所在地
+                            </label>
+                            <input type="text" name="location" class="form-control" 
+                                   value="{{ item.location or '' }}" placeholder="例如：北京市朝阳区">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <label class="form-label">
+                            <i class="bi bi-heart me-1"></i> 想换什么
+                        </label>
+                        <input type="text" name="exchange_wish" class="form-control" 
+                               value="{{ item.exchange_wish or '' }}" 
+                               placeholder="描述您想要置换的物品类型">
+                    </div>
+                    
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center">
+                            <div class="me-3">
+                                <strong>当前状态：</strong>
+                                <span class="status-badge 
+                                    {% if item.status == 'available' %}status-available
+                                    {% elif item.status == 'offline' %}status-offline
+                                    {% else %}status-exchanged{% endif %}">
+                                    {% if item.status == 'available' %}可置换
+                                    {% elif item.status == 'offline' %}已下架
+                                    {% else %}已置换{% endif %}
+                                </span>
+                            </div>
+                            <div>
+                                <strong>审核状态：</strong>
+                                <span class="status-badge {% if item.is_approved %}status-available{% else %}status-pending{% endif %}">
+                                    {% if item.is_approved %}已通过{% else %}待审核{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="bi bi-exclamation-triangle"></i> 
+                        <strong>注意：</strong>修改物品信息后需要重新审核，审核通过后才会展示在平台上。
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-primary btn-lg">
+                            <i class="bi bi-check-lg"></i> 保存修改
+                        </button>
+                        <a href="{{ url_for('item.detail', item_id=item.id) }}" class="btn btn-outline-secondary">
+                            <i class="bi bi-arrow-left"></i> 返回物品详情
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

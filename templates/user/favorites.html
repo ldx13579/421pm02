@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block title %}我的收藏 - 旧物置换平台{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">
+            <i class="bi bi-heart text-danger"></i> 我的收藏
+        </h3>
+        <a href="{{ url_for('main.search') }}" class="btn btn-outline-primary">
+            <i class="bi bi-search"></i> 浏览更多物品
+        </a>
+    </div>
+    
+    {% if favorites.total > 0 %}
+    <div class="row g-4">
+        {% for favorite in favorites.items %}
+        <div class="col-lg-3 col-md-4 col-sm-6">
+            <div class="card item-card h-100">
+                <div class="position-relative">
+                    <a href="{{ url_for('item.detail', item_id=favorite.item.id) }}" class="text-decoration-none">
+                        <img src="{{ url_for('static', filename='uploads/' + (favorite.item.image if favorite.item.image else 'default_item.png')) }}" 
+                             class="card-img-top" alt="{{ favorite.item.title }}">
+                    </a>
+                    <div class="position-absolute top-2 end-2">
+                        <span class="badge bg-danger">
+                            <i class="bi bi-heart-fill"></i> 已收藏
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <a href="{{ url_for('item.detail', item_id=favorite.item.id) }}" class="text-decoration-none">
+                        <h5 class="card-title">{{ favorite.item.title }}</h5>
+                    </a>
+                    <p class="card-text text-muted small">
+                        {{ favorite.item.description[:60] }}{% if favorite.item.description|length > 60 %}...{% endif %}
+                    </p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="category-badge small">{{ favorite.item.category.name }}</span>
+                        <small class="text-muted">
+                            <i class="bi bi-eye"></i> {{ favorite.item.views }}
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent pt-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ url_for('static', filename='uploads/' + (favorite.item.owner.avatar if favorite.item.owner.avatar else 'default_avatar.png')) }}" 
+                                 class="avatar-sm me-2" alt="{{ favorite.item.owner.username }}">
+                            <small class="text-muted">{{ favorite.item.owner.username }}</small>
+                        </div>
+                    </div>
+                    <div class="mt-2 d-grid gap-2">
+                        <a href="{{ url_for('item.detail', item_id=favorite.item.id) }}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-eye"></i> 查看详情
+                        </a>
+                        <form action="{{ url_for('item.toggle_favorite', item_id=favorite.item.id) }}" method="POST">
+                            <button type="submit" class="btn btn-sm btn-outline-danger w-100">
+                                <i class="bi bi-trash"></i> 取消收藏
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if favorites.pages > 1 %}
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if favorites.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('user.favorites', page=favorites.prev_num) }}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in favorites.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if favorites.page == page_num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('user.favorites', page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% endif %}
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if favorites.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('user.favorites', page=favorites.next_num) }}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-heart"></i>
+        <h4>暂无收藏</h4>
+        <p>您还没有收藏任何物品</p>
+        <a href="{{ url_for('main.search') }}" class="btn btn-primary">
+            <i class="bi bi-search"></i> 去浏览物品
+        </a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

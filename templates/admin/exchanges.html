@@ -1,0 +1,175 @@
+{% extends "admin/base.html" %}
+
+{% block title %}置换申请 - 管理后台{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">管理后台</a></li>
+<li class="breadcrumb-item active">置换申请</li>
+{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('admin.exchanges') }}" class="btn btn-sm {% if current_status == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                全部
+            </a>
+            <a href="{{ url_for('admin.exchanges', status='pending') }}" class="btn btn-sm {% if current_status == 'pending' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+                待处理
+            </a>
+            <a href="{{ url_for('admin.exchanges', status='accepted') }}" class="btn btn-sm {% if current_status == 'accepted' %}btn-success{% else %}btn-outline-success{% endif %}">
+                已接受
+            </a>
+            <a href="{{ url_for('admin.exchanges', status='rejected') }}" class="btn btn-sm {% if current_status == 'rejected' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+                已拒绝
+            </a>
+            <a href="{{ url_for('admin.exchanges', status='completed') }}" class="btn btn-sm {% if current_status == 'completed' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+                已完成
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-arrow-left-right text-primary"></i> 置换申请列表
+            <span class="badge bg-secondary ms-2">{{ exchanges.total }}</span>
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        {% if exchanges.total > 0 %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>目标物品</th>
+                        <th>申请人</th>
+                        <th>物品主人</th>
+                        <th>提供物品</th>
+                        <th>状态</th>
+                        <th>申请时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for exchange in exchanges.items %}
+                    <tr>
+                        <td>{{ exchange.id }}</td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="{{ url_for('static', filename='uploads/' + (exchange.item.image if exchange.item.image else 'default_item.png')) }}" 
+                                     class="item-img-sm me-2" alt="{{ exchange.item.title }}">
+                                <div>
+                                    <div class="fw-bold">{{ exchange.item.title }}</div>
+                                    <small class="text-muted">{{ exchange.item.category.name }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="{{ url_for('static', filename='uploads/' + (exchange.requester.avatar if exchange.requester.avatar else 'default_avatar.png')) }}" 
+                                     class="avatar-sm me-2" alt="{{ exchange.requester.username }}">
+                                <span>{{ exchange.requester.username }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="{{ url_for('static', filename='uploads/' + (exchange.owner.avatar if exchange.owner.avatar else 'default_avatar.png')) }}" 
+                                     class="avatar-sm me-2" alt="{{ exchange.owner.username }}">
+                                <span>{{ exchange.owner.username }}</span>
+                            </div>
+                        </td>
+                        <td>
+                            {% if exchange.offer_item %}
+                            <div class="d-flex align-items-center">
+                                <img src="{{ url_for('static', filename='uploads/' + (exchange.offer_item.image if exchange.offer_item.image else 'default_item.png')) }}" 
+                                     class="item-img-sm me-2" alt="{{ exchange.offer_item.title }}">
+                                <span>{{ exchange.offer_item.title }}</span>
+                            </div>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if exchange.status == 'pending' %}
+                            <span class="status-badge status-pending">待处理</span>
+                            {% elif exchange.status == 'accepted' %}
+                            <span class="status-badge status-accepted">已接受</span>
+                            {% elif exchange.status == 'rejected' %}
+                            <span class="status-badge status-rejected">已拒绝</span>
+                            {% else %}
+                            <span class="status-badge status-completed">已完成</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ exchange.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>
+                            {% if exchange.status == 'accepted' %}
+                            <form action="{{ url_for('admin.complete_exchange', exchange_id=exchange.id) }}" method="POST">
+                                <button type="submit" class="btn btn-sm btn-success"
+                                        onclick="return confirm('确定要标记为完成吗？')">
+                                    <i class="bi bi-check-circle"></i> 标记完成
+                                </button>
+                            </form>
+                            {% else %}
+                            <span class="text-muted">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if exchanges.pages > 1 %}
+        <div class="p-4">
+            <nav>
+                <ul class="pagination justify-content-center mb-0">
+                    {% if exchanges.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.exchanges', page=exchanges.prev_num, status=current_status) }}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in exchanges.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                        {% if page_num %}
+                            {% if exchanges.page == page_num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                            {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.exchanges', page=page_num, status=current_status) }}">{{ page_num }}</a>
+                            </li>
+                            {% endif %}
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if exchanges.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.exchanges', page=exchanges.next_num, status=current_status) }}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-arrow-left-right"></i>
+            <h4>暂无置换申请</h4>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
