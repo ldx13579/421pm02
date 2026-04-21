@@ -1,0 +1,134 @@
+{% extends "base.html" %}
+
+{% block title %}我的通知 - 旧物置换平台{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <h3 class="fw-bold mb-4">
+        <i class="bi bi-bell text-primary"></i> 我的通知
+    </h3>
+    
+    {% if notifications.total > 0 %}
+    <div class="row">
+        <div class="col-lg-8">
+            {% for notification in notifications.items %}
+            <div class="card mb-3 {% if not notification.is_read %}border-primary{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div class="d-flex">
+                            {% if notification.type == 'exchange' %}
+                            <div class="me-3">
+                                <i class="bi bi-arrow-left-right text-primary" style="font-size: 1.5rem;"></i>
+                            </div>
+                            {% elif notification.type == 'system' %}
+                            <div class="me-3">
+                                <i class="bi bi-info-circle text-info" style="font-size: 1.5rem;"></i>
+                            </div>
+                            {% else %}
+                            <div class="me-3">
+                                <i class="bi bi-bell text-secondary" style="font-size: 1.5rem;"></i>
+                            </div>
+                            {% endif %}
+                            <div>
+                                <h6 class="fw-bold mb-1">
+                                    {{ notification.title }}
+                                    {% if not notification.is_read %}
+                                    <span class="badge bg-primary ms-2">新</span>
+                                    {% endif %}
+                                </h6>
+                                <p class="text-muted mb-2">{{ notification.content }}</p>
+                                <small class="text-muted">
+                                    <i class="bi bi-clock"></i> {{ notification.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+                                </small>
+                            </div>
+                        </div>
+                        <span class="badge bg-secondary">
+                            {% if notification.type == 'exchange' %}置换
+                            {% elif notification.type == 'system' %}系统
+                            {% else %}通知{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card p-4">
+                <h5 class="fw-bold mb-3">
+                    <i class="bi bi-bar-chart"></i> 通知统计
+                </h5>
+                <div class="list-group">
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>全部通知</span>
+                        <span class="badge bg-primary rounded-pill">{{ notifications.total }}</span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>置换相关</span>
+                        <span class="badge bg-success rounded-pill">
+                            {{ current_user.notifications.filter_by(type='exchange').count() }}
+                        </span>
+                    </div>
+                    <div class="list-group-item d-flex justify-content-between align-items-center">
+                        <span>系统通知</span>
+                        <span class="badge bg-info rounded-pill">
+                            {{ current_user.notifications.filter_by(type='system').count() }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    {% if notifications.pages > 1 %}
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if notifications.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('user.notifications', page=notifications.prev_num) }}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in notifications.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if notifications.page == page_num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('user.notifications', page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% endif %}
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if notifications.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('user.notifications', page=notifications.next_num) }}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-bell"></i>
+        <h4>暂无通知</h4>
+        <p>您还没有收到任何通知</p>
+        <a href="{{ url_for('main.index') }}" class="btn btn-primary">
+            <i class="bi bi-house"></i> 返回首页
+        </a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}

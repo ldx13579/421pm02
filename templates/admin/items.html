@@ -1,0 +1,181 @@
+{% extends "admin/base.html" %}
+
+{% block title %}物品管理 - 管理后台{% endblock %}
+
+{% block breadcrumb %}
+<li class="breadcrumb-item"><a href="{{ url_for('admin.dashboard') }}">管理后台</a></li>
+<li class="breadcrumb-item active">物品管理</li>
+{% endblock %}
+
+{% block content %}
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-2">
+            <a href="{{ url_for('admin.items') }}" class="btn btn-sm {% if current_status == 'all' %}btn-primary{% else %}btn-outline-primary{% endif %}">
+                全部
+            </a>
+            <a href="{{ url_for('admin.items', status='pending') }}" class="btn btn-sm {% if current_status == 'pending' %}btn-warning{% else %}btn-outline-warning{% endif %}">
+                待审核
+            </a>
+            <a href="{{ url_for('admin.items', status='approved') }}" class="btn btn-sm {% if current_status == 'approved' %}btn-success{% else %}btn-outline-success{% endif %}">
+                已通过
+            </a>
+            <a href="{{ url_for('admin.items', status='available') }}" class="btn btn-sm {% if current_status == 'available' %}btn-info{% else %}btn-outline-info{% endif %}">
+                可置换
+            </a>
+            <a href="{{ url_for('admin.items', status='exchanged') }}" class="btn btn-sm {% if current_status == 'exchanged' %}btn-secondary{% else %}btn-outline-secondary{% endif %}">
+                已置换
+            </a>
+            <a href="{{ url_for('admin.items', status='offline') }}" class="btn btn-sm {% if current_status == 'offline' %}btn-dark{% else %}btn-outline-dark{% endif %}">
+                已下架
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">
+            <i class="bi bi-box text-primary"></i> 物品列表
+            <span class="badge bg-secondary ms-2">{{ items.total }}</span>
+        </h5>
+    </div>
+    <div class="card-body p-0">
+        {% if items.total > 0 %}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>物品</th>
+                        <th>分类</th>
+                        <th>发布者</th>
+                        <th>审核状态</th>
+                        <th>物品状态</th>
+                        <th>浏览量</th>
+                        <th>发布时间</th>
+                        <th>操作</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in items.items %}
+                    <tr>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="{{ get_item_image_url(item.image) }}" 
+                                     class="item-img-sm me-2" alt="{{ item.title }}">
+                                <div>
+                                    <div class="fw-bold">{{ item.title }}</div>
+                                    <small class="text-muted">{{ item.description[:50] }}{% if item.description|length > 50 %}...{% endif %}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">{{ item.category.name }}</span>
+                        </td>
+                        <td>{{ item.owner.username }}</td>
+                        <td>
+                            {% if item.is_approved %}
+                            <span class="status-badge status-available">已通过</span>
+                            {% else %}
+                            <span class="status-badge status-pending">待审核</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if item.status == 'available' %}
+                            <span class="status-badge status-available">可置换</span>
+                            {% elif item.status == 'offline' %}
+                            <span class="status-badge status-offline">已下架</span>
+                            {% else %}
+                            <span class="status-badge status-exchanged">已置换</span>
+                            {% endif %}
+                        </td>
+                        <td><i class="bi bi-eye"></i> {{ item.views }}</td>
+                        <td>{{ item.created_at.strftime('%Y-%m-%d') }}</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                <a href="{{ url_for('item.detail', item_id=item.id) }}" class="btn btn-sm btn-outline-primary" target="_blank">
+                                    <i class="bi bi-eye"></i>
+                                </a>
+                                
+                                {% if not item.is_approved %}
+                                <form action="{{ url_for('admin.approve_item', item_id=item.id) }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-success" title="通过审核">
+                                        <i class="bi bi-check-lg"></i>
+                                    </button>
+                                </form>
+                                <form action="{{ url_for('admin.reject_item', item_id=item.id) }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-danger" title="拒绝"
+                                            onclick="return confirm('确定要拒绝并删除该物品吗？')">
+                                        <i class="bi bi-x-lg"></i>
+                                    </button>
+                                </form>
+                                {% else %}
+                                <form action="{{ url_for('admin.toggle_item_status', item_id=item.id) }}" method="POST" class="d-inline">
+                                    <button type="submit" class="btn btn-sm {% if item.status == 'available' %}btn-warning{% else %}btn-info{% endif %}">
+                                        {% if item.status == 'available' %}
+                                        <i class="bi bi-eye-slash" title="下架"></i>
+                                        {% else %}
+                                        <i class="bi bi-eye" title="上架"></i>
+                                        {% endif %}
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if items.pages > 1 %}
+        <div class="p-4">
+            <nav>
+                <ul class="pagination justify-content-center mb-0">
+                    {% if items.has_prev %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.items', page=items.prev_num, status=current_status) }}">
+                            <i class="bi bi-chevron-left"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                    
+                    {% for page_num in items.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                        {% if page_num %}
+                            {% if items.page == page_num %}
+                            <li class="page-item active">
+                                <span class="page-link">{{ page_num }}</span>
+                            </li>
+                            {% else %}
+                            <li class="page-item">
+                                <a class="page-link" href="{{ url_for('admin.items', page=page_num, status=current_status) }}">{{ page_num }}</a>
+                            </li>
+                            {% endif %}
+                        {% else %}
+                        <li class="page-item disabled">
+                            <span class="page-link">...</span>
+                        </li>
+                        {% endif %}
+                    {% endfor %}
+                    
+                    {% if items.has_next %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('admin.items', page=items.next_num, status=current_status) }}">
+                            <i class="bi bi-chevron-right"></i>
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+        </div>
+        {% endif %}
+        
+        {% else %}
+        <div class="empty-state">
+            <i class="bi bi-box"></i>
+            <h4>暂无物品</h4>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

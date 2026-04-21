@@ -1,0 +1,197 @@
+{% extends "base.html" %}
+
+{% block title %}首页 - 旧物置换平台{% endblock %}
+
+{% block content %}
+<section class="hero-section">
+    <div class="container text-center">
+        <h1><i class="bi bi-arrow-repeat"></i> 旧物置换平台</h1>
+        <p class="mb-4">让闲置物品流转起来，发现更多可能</p>
+        <div class="search-box d-flex align-items-center">
+            <input type="text" id="heroSearch" placeholder="搜索您想要的物品..." class="flex-grow-1">
+            <button class="btn btn-primary" onclick="search()">
+                <i class="bi bi-search"></i> 搜索
+            </button>
+        </div>
+    </div>
+</section>
+
+<section class="container mb-5">
+    <div class="row mb-4">
+        <div class="col-12 d-flex justify-content-between align-items-center">
+            <h3 class="fw-bold">
+                <i class="bi bi-fire text-danger"></i> 最新上架
+            </h3>
+            <a href="{{ url_for('main.search') }}" class="btn btn-outline-primary">
+                查看更多 <i class="bi bi-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+    
+    <div class="row g-4">
+        {% for item in items.items %}
+        <div class="col-lg-3 col-md-4 col-sm-6">
+            <div class="card item-card h-100">
+                <a href="{{ url_for('item.detail', item_id=item.id) }}" class="text-decoration-none">
+                    <img src="{{ get_item_image_url(item.image) }}" 
+                         class="card-img-top" alt="{{ item.title }}">
+                </a>
+                <div class="card-body">
+                    <a href="{{ url_for('item.detail', item_id=item.id) }}" class="text-decoration-none">
+                        <h5 class="card-title">{{ item.title }}</h5>
+                    </a>
+                    <p class="card-text">{{ item.description }}</p>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="category-badge">
+                            <i class="bi bi-tag"></i> {{ item.category.name }}
+                        </span>
+                        <small class="text-muted">
+                            <i class="bi bi-eye"></i> {{ item.views }}
+                        </small>
+                    </div>
+                </div>
+                <div class="card-footer bg-transparent border-top-0 pt-0">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <img src="{{ get_avatar_url(item.owner.avatar) }}" 
+                                 class="avatar-sm me-2" alt="{{ item.owner.username }}">
+                            <small class="text-muted">{{ item.owner.username }}</small>
+                        </div>
+                        <small class="text-muted">{{ item.created_at.strftime('%m-%d') }}</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="col-12">
+            <div class="empty-state">
+                <i class="bi bi-inbox"></i>
+                <h4>暂无物品</h4>
+                <p>目前还没有物品上架，快来成为第一个发布者吧！</p>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('item.publish') }}" class="btn btn-primary">
+                    <i class="bi bi-plus-circle"></i> 发布物品
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if items.pages > 1 %}
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if items.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('main.index', page=items.prev_num) }}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in items.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if items.page == page_num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('main.index', page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% endif %}
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if items.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('main.index', page=items.next_num) }}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+</section>
+
+<section class="container mb-5">
+    <div class="row mb-4">
+        <div class="col-12 text-center">
+            <h3 class="fw-bold mb-3">
+                <i class="bi bi-grid"></i> 热门分类
+            </h3>
+            <p class="text-muted">按分类浏览更多物品</p>
+        </div>
+    </div>
+    <div class="row g-4">
+        {% for category in categories %}
+        <div class="col-lg-2 col-md-4 col-sm-6">
+            <a href="{{ url_for('main.search', category_id=category.id) }}" class="text-decoration-none">
+                <div class="card text-center p-4">
+                    <div class="card-body">
+                        {% if category.name == '电子产品' %}
+                        <i class="bi bi-laptop display-4 text-primary"></i>
+                        {% elif category.name == '家居用品' %}
+                        <i class="bi bi-house-door display-4 text-success"></i>
+                        {% elif category.name == '书籍文具' %}
+                        <i class="bi bi-book display-4 text-warning"></i>
+                        {% elif category.name == '服装鞋帽' %}
+                        <i class="bi bi-bag display-4 text-danger"></i>
+                        {% elif category.name == '运动户外' %}
+                        <i class="bi bi-bicycle display-4 text-info"></i>
+                        {% else %}
+                        <i class="bi bi-collection display-4 text-secondary"></i>
+                        {% endif %}
+                        <h6 class="mt-3 mb-0">{{ category.name }}</h6>
+                    </div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="container mb-5">
+    <div class="row">
+        <div class="col-12">
+            <div class="card p-5 text-center" style="background: linear-gradient(135deg, #4361ee, #3f37c9); color: white;">
+                <h2 class="mb-3">有闲置物品？快来发布吧！</h2>
+                <p class="mb-4 opacity-90">让您的闲置物品找到新的主人，也为自己发现更多惊喜</p>
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('item.publish') }}" class="btn btn-light btn-lg">
+                    <i class="bi bi-plus-circle"></i> 立即发布
+                </a>
+                {% else %}
+                <a href="{{ url_for('main.register') }}" class="btn btn-light btn-lg">
+                    <i class="bi bi-person-plus"></i> 注册账号
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function search() {
+    const keyword = document.getElementById('heroSearch').value;
+    if (keyword.trim()) {
+        window.location.href = "{{ url_for('main.search') }}?keyword=" + encodeURIComponent(keyword);
+    } else {
+        window.location.href = "{{ url_for('main.search') }}";
+    }
+}
+
+document.getElementById('heroSearch').addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        search();
+    }
+});
+</script>
+{% endblock %}
