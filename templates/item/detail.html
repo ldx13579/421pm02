@@ -16,12 +16,12 @@
         <div class="col-lg-7 mb-4">
             <div class="card p-4">
                 <div class="mb-4">
-                    <img src="{{ url_for('static', filename='uploads/' + (item.image if item.image else 'default_item.png')) }}" 
+                    <img src="{{ get_item_image_url(item.image) }}" 
                          class="item-detail-img" alt="{{ item.title }}">
                 </div>
                 
                 <div class="d-flex align-items-center mb-3">
-                    <img src="{{ url_for('static', filename='uploads/' + (item.owner.avatar if item.owner.avatar else 'default_avatar.png')) }}" 
+                    <img src="{{ get_avatar_url(item.owner.avatar) }}" 
                          class="avatar-md me-3" alt="{{ item.owner.username }}">
                     <div>
                         <h5 class="mb-1">{{ item.owner.username }}</h5>

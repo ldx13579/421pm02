@@ -20,7 +20,7 @@
             <div class="card item-card h-100">
                 <div class="position-relative">
                     <a href="{{ url_for('item.detail', item_id=favorite.item.id) }}" class="text-decoration-none">
-                        <img src="{{ url_for('static', filename='uploads/' + (favorite.item.image if favorite.item.image else 'default_item.png')) }}" 
+                        <img src="{{ get_item_image_url(favorite.item.image) }}" 
                              class="card-img-top" alt="{{ favorite.item.title }}">
                     </a>
                     <div class="position-absolute top-2 end-2">
@@ -46,7 +46,7 @@
                 <div class="card-footer bg-transparent pt-0">
                     <div class="d-flex justify-content-between align-items-center">
                         <div class="d-flex align-items-center">
-                            <img src="{{ url_for('static', filename='uploads/' + (favorite.item.owner.avatar if favorite.item.owner.avatar else 'default_avatar.png')) }}" 
+                            <img src="{{ get_avatar_url(favorite.item.owner.avatar) }}" 
                                  class="avatar-sm me-2" alt="{{ favorite.item.owner.username }}">
                             <small class="text-muted">{{ favorite.item.owner.username }}</small>
                         </div>

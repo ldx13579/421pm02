@@ -8,7 +8,7 @@
         <div class="col-lg-3 mb-4">
             <div class="sidebar">
                 <div class="text-center mb-4">
-                    <img src="{{ url_for('static', filename='uploads/' + (current_user.avatar if current_user.avatar else 'default_avatar.png')) }}" 
+                    <img src="{{ get_avatar_url(current_user.avatar) }}" 
                          class="avatar-lg mb-3" alt="{{ current_user.username }}">
                     <h5 class="fw-bold">{{ current_user.username }}</h5>
                     <small class="text-muted">
@@ -54,7 +54,7 @@
                 <div class="row">
                     <div class="col-md-6 mb-4">
                         <div class="d-flex align-items-center mb-4">
-                            <img src="{{ url_for('static', filename='uploads/' + (current_user.avatar if current_user.avatar else 'default_avatar.png')) }}" 
+                            <img src="{{ get_avatar_url(current_user.avatar) }}" 
                                  class="avatar-md me-4" alt="{{ current_user.username }}">
                             <div>
                                 <h5 class="fw-bold">{{ current_user.username }}</h5>

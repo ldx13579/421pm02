@@ -1,7 +1,10 @@
-from flask import Flask
+from flask import Flask, url_for
 from config import Config
 from extensions import db, login_manager
+from flask_wtf.csrf import CSRFProtect
 import os
+
+csrf = CSRFProtect()
 
 def create_app(config_class=Config):
     app = Flask(__name__)
@@ -9,11 +12,30 @@ def create_app(config_class=Config):
     
     db.init_app(app)
     login_manager.init_app(app)
+    csrf.init_app(app)
     login_manager.login_view = 'main.login'
     login_manager.login_message = '请先登录以访问此页面'
     
     if not os.path.exists(app.config['UPLOAD_FOLDER']):
         os.makedirs(app.config['UPLOAD_FOLDER'])
+    
+    @app.context_processor
+    def utility_processor():
+        def get_avatar_url(avatar):
+            if avatar:
+                avatar_path = os.path.join(app.config['UPLOAD_FOLDER'], avatar)
+                if os.path.exists(avatar_path):
+                    return url_for('static', filename=f'uploads/{avatar}')
+            return f"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='100' height='100' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='grad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23667eea'/%3E%3Cstop offset='100%25' style='stop-color:%23764ba2'/%3E%3C/stop%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' fill='url(%23grad)'/%3E%3Ccircle cx='50' cy='38' r='18' fill='white' fill-opacity='0.9'/%3E%3Cellipse cx='50' cy='90' rx='30' ry='25' fill='white' fill-opacity='0.9'/%3E%3C/svg%3E"
+        
+        def get_item_image_url(image):
+            if image:
+                image_path = os.path.join(app.config['UPLOAD_FOLDER'], image)
+                if os.path.exists(image_path):
+                    return url_for('static', filename=f'uploads/{image}')
+            return f"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'%3E%3Cdefs%3E%3ClinearGradient id='itemGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23f5f7fa'/%3E%3Cstop offset='100%25' style='stop-color:%23c3cfe2'/%3E%3C/stop%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='200' fill='url(%23itemGrad)'/%3E%3Ctext x='150' y='110' font-family='Arial' font-size='40' fill='%23999' text-anchor='middle'%3E%3Ctspan%3E📦%3C/tspan%3E%3C/text%3E%3Ctext x='150' y='140' font-family='Arial' font-size='14' fill='%23999' text-anchor='middle'%3E暂无图片%3C/text%3E%3C/svg%3E"
+        
+        return dict(get_avatar_url=get_avatar_url, get_item_image_url=get_item_image_url)
     
     from routes.main import main
     from routes.user import user

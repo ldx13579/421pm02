@@ -15,9 +15,10 @@
                 </div>
                 
                 <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="row mb-4">
                         <div class="col-md-4 text-center">
-                            <img src="{{ url_for('static', filename='uploads/' + (current_user.avatar if current_user.avatar else 'default_avatar.png')) }}" 
+                            <img src="{{ get_avatar_url(current_user.avatar) }}" 
                                  class="avatar-lg mb-3" alt="{{ current_user.username }}">
                             <div>
                                 <input type="file" name="avatar" class="form-control" accept="image/*">

@@ -34,7 +34,7 @@
                     <div class="card p-4">
                         <div class="d-flex justify-content-between align-items-start mb-3">
                             <div class="d-flex">
-                                <img src="{{ url_for('static', filename='uploads/' + (request.item.image if request.item.image else 'default_item.png')) }}" 
+                                <img src="{{ get_item_image_url(request.item.image) }}" 
                                      class="img-thumbnail me-3" style="width: 80px; height: 80px; object-fit: cover;" alt="{{ request.item.title }}">
                                 <div>
                                     <h6 class="fw-bold mb-1">{{ request.item.title }}</h6>
@@ -62,7 +62,7 @@
                         <div class="bg-light p-3 rounded mb-3">
                             <h6 class="small text-muted mb-2"><i class="bi bi-box"></i> 我提供的物品:</h6>
                             <div class="d-flex align-items-center">
-                                <img src="{{ url_for('static', filename='uploads/' + (request.offer_item.image if request.offer_item.image else 'default_item.png')) }}" 
+                                <img src="{{ get_item_image_url(request.offer_item.image) }}" 
                                      class="img-thumbnail me-2" style="width: 50px; height: 50px; object-fit: cover;" alt="{{ request.offer_item.title }}">
                                 <span class="fw-bold">{{ request.offer_item.title }}</span>
                             </div>
@@ -143,7 +143,7 @@
                     <div class="card p-4">
                         <div class="d-flex justify-content-between align-items-start mb-3">
                             <div class="d-flex">
-                                <img src="{{ url_for('static', filename='uploads/' + (request.requester.avatar if request.requester.avatar else 'default_avatar.png')) }}" 
+                                <img src="{{ get_avatar_url(request.requester.avatar) }}" 
                                      class="avatar-md me-3" alt="{{ request.requester.username }}">
                                 <div>
                                     <h6 class="fw-bold mb-1">
@@ -173,7 +173,7 @@
                         <div class="bg-light p-3 rounded mb-3">
                             <h6 class="small text-muted mb-2"><i class="bi bi-box"></i> 对方提供的物品:</h6>
                             <div class="d-flex align-items-center">
-                                <img src="{{ url_for('static', filename='uploads/' + (request.offer_item.image if request.offer_item.image else 'default_item.png')) }}" 
+                                <img src="{{ get_item_image_url(request.offer_item.image) }}" 
                                      class="img-thumbnail me-2" style="width: 50px; height: 50px; object-fit: cover;" alt="{{ request.offer_item.title }}">
                                 <span class="fw-bold">{{ request.offer_item.title }}</span>
                             </div>

@@ -35,7 +35,7 @@
                     <tr>
                         <td>
                             <div class="d-flex align-items-center">
-                                <img src="{{ url_for('static', filename='uploads/' + (user.avatar if user.avatar else 'default_avatar.png')) }}" 
+                                <img src="{{ get_avatar_url(user.avatar) }}" 
                                      class="avatar-sm me-2" alt="{{ user.username }}">
                                 <div>
                                     <div class="fw-bold">{{ user.username }}</div>

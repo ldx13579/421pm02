@@ -59,7 +59,7 @@
                         <td>{{ exchange.id }}</td>
                         <td>
                             <div class="d-flex align-items-center">
-                                <img src="{{ url_for('static', filename='uploads/' + (exchange.item.image if exchange.item.image else 'default_item.png')) }}" 
+                                <img src="{{ get_item_image_url(exchange.item.image) }}" 
                                      class="item-img-sm me-2" alt="{{ exchange.item.title }}">
                                 <div>
                                     <div class="fw-bold">{{ exchange.item.title }}</div>
@@ -69,14 +69,14 @@
                         </td>
                         <td>
                             <div class="d-flex align-items-center">
-                                <img src="{{ url_for('static', filename='uploads/' + (exchange.requester.avatar if exchange.requester.avatar else 'default_avatar.png')) }}" 
+                                <img src="{{ get_avatar_url(exchange.requester.avatar) }}" 
                                      class="avatar-sm me-2" alt="{{ exchange.requester.username }}">
                                 <span>{{ exchange.requester.username }}</span>
                             </div>
                         </td>
                         <td>
                             <div class="d-flex align-items-center">
-                                <img src="{{ url_for('static', filename='uploads/' + (exchange.owner.avatar if exchange.owner.avatar else 'default_avatar.png')) }}" 
+                                <img src="{{ get_avatar_url(exchange.owner.avatar) }}" 
                                      class="avatar-sm me-2" alt="{{ exchange.owner.username }}">
                                 <span>{{ exchange.owner.username }}</span>
                             </div>
@@ -84,7 +84,7 @@
                         <td>
                             {% if exchange.offer_item %}
                             <div class="d-flex align-items-center">
-                                <img src="{{ url_for('static', filename='uploads/' + (exchange.offer_item.image if exchange.offer_item.image else 'default_item.png')) }}" 
+                                <img src="{{ get_item_image_url(exchange.offer_item.image) }}" 
                                      class="item-img-sm me-2" alt="{{ exchange.offer_item.title }}">
                                 <span>{{ exchange.offer_item.title }}</span>
                             </div>

@@ -61,7 +61,7 @@
                     <tr>
                         <td>
                             <div class="d-flex align-items-center">
-                                <img src="{{ url_for('static', filename='uploads/' + (item.image if item.image else 'default_item.png')) }}" 
+                                <img src="{{ get_item_image_url(item.image) }}" 
                                      class="item-img-sm me-2" alt="{{ item.title }}">
                                 <div>
                                     <div class="fw-bold">{{ item.title }}</div>
