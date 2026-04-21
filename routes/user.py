@@ -4,6 +4,9 @@ from app import db
 from models import User, Item, ExchangeRequest, Notification, Favorite
 import os
 from werkzeug.utils import secure_filename
+import re
+
+EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$')
 
 user = Blueprint('user', __name__)
 
@@ -23,6 +26,10 @@ def edit_profile():
         email = request.form.get('email')
         phone = request.form.get('phone')
         address = request.form.get('address')
+        
+        if not EMAIL_REGEX.match(email):
+            flash('请输入有效的邮箱地址', 'danger')
+            return redirect(url_for('user.edit_profile'))
         
         existing_user = User.query.filter_by(email=email).first()
         if existing_user and existing_user.id != current_user.id:

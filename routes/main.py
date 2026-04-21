@@ -1,8 +1,12 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash, session
+from flask import Blueprint, render_template, redirect, url_for, request, flash, session, current_app
 from flask_login import login_user, logout_user, login_required, current_user
 from app import db
 from models import User, Item, Category
 from functools import wraps
+from datetime import datetime, timedelta
+import re
+
+EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$')
 
 main = Blueprint('main', __name__)
 
@@ -32,13 +36,38 @@ def login():
         password = request.form.get('password')
         user = User.query.filter_by(username=username).first()
         
-        if user and user.check_password(password):
+        if user:
+            now = datetime.utcnow()
+            
+            if user.lock_until and user.lock_until > now:
+                remaining_minutes = int((user.lock_until - now).total_seconds() / 60) + 1
+                flash(f'账号已被临时锁定，请在 {remaining_minutes} 分钟后重试', 'danger')
+                return redirect(url_for('main.login'))
+            
             if not user.is_active:
                 flash('您的账号已被禁用，请联系管理员', 'danger')
                 return redirect(url_for('main.login'))
-            login_user(user)
-            next_page = request.args.get('next')
-            return redirect(next_page or url_for('main.index'))
+            
+            if user.check_password(password):
+                user.failed_login_attempts = 0
+                user.lock_until = None
+                db.session.commit()
+                login_user(user)
+                next_page = request.args.get('next')
+                return redirect(next_page or url_for('main.index'))
+            else:
+                user.failed_login_attempts = (user.failed_login_attempts or 0) + 1
+                remaining_attempts = current_app.config.get('MAX_LOGIN_ATTEMPTS', 5) - user.failed_login_attempts
+                
+                if remaining_attempts <= 0:
+                    lock_minutes = current_app.config.get('LOCK_TIME_MINUTES', 30)
+                    user.lock_until = now + timedelta(minutes=lock_minutes)
+                    user.failed_login_attempts = 0
+                    flash(f'密码错误次数过多，账号已被临时锁定 {lock_minutes} 分钟', 'danger')
+                else:
+                    flash(f'用户名或密码错误，还剩 {remaining_attempts} 次尝试机会', 'danger')
+                
+                db.session.commit()
         else:
             flash('用户名或密码错误', 'danger')
     
@@ -57,6 +86,10 @@ def register():
         
         if password != confirm_password:
             flash('两次输入的密码不一致', 'danger')
+            return redirect(url_for('main.register'))
+        
+        if not EMAIL_REGEX.match(email):
+            flash('请输入有效的邮箱地址', 'danger')
             return redirect(url_for('main.register'))
         
         if User.query.filter_by(username=username).first():

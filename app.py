@@ -1,8 +1,10 @@
-from flask import Flask, url_for
+from flask import Flask, url_for, request, redirect, flash, current_app
 from config import Config
 from extensions import db, login_manager
 from flask_wtf.csrf import CSRFProtect
+from flask_login import current_user, logout_user
 import os
+from datetime import datetime, timedelta
 
 csrf = CSRFProtect()
 
@@ -36,6 +38,33 @@ def create_app(config_class=Config):
             return f"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='200' viewBox='0 0 300 200'%3E%3Cdefs%3E%3ClinearGradient id='itemGrad' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' style='stop-color:%23f5f7fa'/%3E%3Cstop offset='100%25' style='stop-color:%23c3cfe2'/%3E%3C/stop%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='300' height='200' fill='url(%23itemGrad)'/%3E%3Ctext x='150' y='110' font-family='Arial' font-size='40' fill='%23999' text-anchor='middle'%3E%3Ctspan%3E📦%3C/tspan%3E%3C/text%3E%3Ctext x='150' y='140' font-family='Arial' font-size='14' fill='%23999' text-anchor='middle'%3E暂无图片%3C/text%3E%3C/svg%3E"
         
         return dict(get_avatar_url=get_avatar_url, get_item_image_url=get_item_image_url)
+    
+    @app.before_request
+    def check_user_status_and_cleanup():
+        from models import Notification, ExchangeRequest
+        
+        if current_user.is_authenticated:
+            from models import User
+            user = User.query.get(current_user.id)
+            if user and not user.is_active:
+                logout_user()
+                flash('您的账号已被禁用，请联系管理员', 'danger')
+                return redirect(url_for('main.login'))
+        
+        if request.endpoint == 'main.index':
+            cutoff_days = app.config.get('NOTIFICATION_RETENTION_DAYS', 30)
+            cutoff_date = datetime.utcnow() - timedelta(days=cutoff_days)
+            Notification.query.filter(
+                Notification.is_read == True,
+                Notification.created_at < cutoff_date
+            ).delete()
+            
+            ExchangeRequest.query.filter(
+                ExchangeRequest.status == 'completed',
+                ExchangeRequest.updated_at < cutoff_date
+            ).delete()
+            
+            db.session.commit()
     
     from routes.main import main
     from routes.user import user

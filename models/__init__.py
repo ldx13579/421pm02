@@ -13,6 +13,8 @@ class User(db.Model, UserMixin):
     address = db.Column(db.String(200))
     is_active = db.Column(db.Boolean, default=True)
     is_admin = db.Column(db.Boolean, default=False)
+    failed_login_attempts = db.Column(db.Integer, default=0)
+    lock_until = db.Column(db.DateTime)
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     
     items = db.relationship('Item', backref='owner', lazy='dynamic')
@@ -104,4 +106,7 @@ class Notification(db.Model):
 
 @login_manager.user_loader
 def load_user(user_id):
-    return User.query.get(int(user_id))
+    user = User.query.get(int(user_id))
+    if user and not user.is_active:
+        return None
+    return user

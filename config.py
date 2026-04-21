@@ -8,3 +8,6 @@ class Config:
     UPLOAD_FOLDER = os.path.join(os.path.abspath(os.path.dirname(__file__)), 'static', 'uploads')
     MAX_CONTENT_LENGTH = 16 * 1024 * 1024
     ADMIN_PASSWORD = 'admin123'
+    MAX_LOGIN_ATTEMPTS = 5
+    LOCK_TIME_MINUTES = 30
+    NOTIFICATION_RETENTION_DAYS = 30
