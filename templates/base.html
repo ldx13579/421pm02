@@ -49,11 +49,206 @@
         .btn-primary {
             background-color: var(--primary-color);
             border-color: var(--primary-color);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
         }
         
         .btn-primary:hover {
             background-color: var(--secondary-color);
             border-color: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.4);
+        }
+        
+        .btn-primary:active,
+        .btn-primary.active {
+            background-color: #3a56d4 !important;
+            border-color: #3a56d4 !important;
+            transform: translateY(0);
+            box-shadow: 0 2px 8px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-primary:focus,
+        .btn-primary.focus {
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.3);
+            outline: none;
+        }
+        
+        .btn-primary:disabled,
+        .btn-primary.disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .btn-outline-primary {
+            color: var(--primary-color);
+            border-color: var(--primary-color);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-primary:hover {
+            background-color: var(--primary-color);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3);
+        }
+        
+        .btn-outline-primary:active,
+        .btn-outline-primary.active {
+            background-color: var(--primary-color) !important;
+            border-color: var(--primary-color) !important;
+            transform: translateY(0);
+        }
+        
+        .btn-outline-primary:focus,
+        .btn-outline-primary.focus {
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.2);
+            outline: none;
+        }
+        
+        .btn-success {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(25, 135, 84, 0.4);
+        }
+        
+        .btn-success:active,
+        .btn-success.active {
+            transform: translateY(0);
+        }
+        
+        .btn-success:focus {
+            box-shadow: 0 0 0 3px rgba(25, 135, 84, 0.3);
+        }
+        
+        .btn-danger {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.4);
+        }
+        
+        .btn-danger:active,
+        .btn-danger.active {
+            transform: translateY(0);
+        }
+        
+        .btn-danger:focus {
+            box-shadow: 0 0 0 3px rgba(220, 53, 69, 0.3);
+        }
+        
+        .btn-warning {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-warning:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(255, 193, 7, 0.4);
+        }
+        
+        .btn-warning:active,
+        .btn-warning.active {
+            transform: translateY(0);
+        }
+        
+        .btn-warning:focus {
+            box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.3);
+        }
+        
+        .btn-secondary {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.4);
+        }
+        
+        .btn-secondary:active,
+        .btn-secondary.active {
+            transform: translateY(0);
+        }
+        
+        .btn-secondary:focus {
+            box-shadow: 0 0 0 3px rgba(108, 117, 125, 0.3);
+        }
+        
+        .btn-info {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-info:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(13, 202, 240, 0.4);
+        }
+        
+        .btn-info:active,
+        .btn-info.active {
+            transform: translateY(0);
+        }
+        
+        .btn-info:focus {
+            box-shadow: 0 0 0 3px rgba(13, 202, 240, 0.3);
+        }
+        
+        .btn-outline-secondary {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(108, 117, 125, 0.3);
+        }
+        
+        .btn-outline-secondary:active,
+        .btn-outline-secondary.active {
+            transform: translateY(0);
+        }
+        
+        .btn-outline-danger {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-outline-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(220, 53, 69, 0.3);
+        }
+        
+        .btn-outline-danger:active,
+        .btn-outline-danger.active {
+            transform: translateY(0);
+        }
+        
+        .btn-sm {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-sm:hover {
+            transform: translateY(-1px);
+        }
+        
+        .btn-sm:active {
+            transform: translateY(0);
+        }
+        
+        .btn-light {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-light:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(248, 249, 250, 0.4);
+        }
+        
+        .btn-light:active {
+            transform: translateY(0);
         }
         
         .card {
@@ -149,6 +344,12 @@
         
         .search-box .btn {
             border-radius: 50px;
+            padding: 10px 20px;
+            margin-left: 10px;
+        }
+        
+        .search-box .btn i {
+            margin-right: 6px;
         }
         
         .sidebar {
@@ -396,7 +597,7 @@
     <nav class="navbar navbar-expand-lg navbar-dark">
         <div class="container">
             <a class="navbar-brand" href="{{ url_for('main.index') }}">
-                <i class="bi bi-arrow-repeat"></i> 旧物置换
+                <i class="bi bi-arrow-repeat"></i> 旧物市集
             </a>
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
                 <span class="navbar-toggler-icon"></span>
