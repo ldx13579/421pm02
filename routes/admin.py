@@ -225,6 +225,51 @@ def exchanges():
     exchanges = query.order_by(ExchangeRequest.created_at.desc()).paginate(page=page, per_page=20)
     return render_template('admin/exchanges.html', exchanges=exchanges, current_status=status)
 
+def award_points_for_exchange(exchange_id, points=20):
+    exchange = ExchangeRequest.query.get(exchange_id)
+    if not exchange:
+        return False
+    
+    existing_count = PointTransaction.query.filter_by(
+        related_id=exchange.id,
+        type='exchange'
+    ).count()
+    
+    if existing_count > 0:
+        return False
+    
+    item = Item.query.get(exchange.item_id)
+    item_title = item.title if item else '未知物品'
+    
+    requester = User.query.get(exchange.requester_id)
+    owner = User.query.get(exchange.owner_id)
+    
+    if requester:
+        requester.points = (requester.points or 0) + points
+        transaction1 = PointTransaction(
+            user_id=requester.id,
+            amount=points,
+            balance=requester.points,
+            description=f'完成置换：{item_title}',
+            type='exchange',
+            related_id=exchange.id
+        )
+        db.session.add(transaction1)
+    
+    if owner:
+        owner.points = (owner.points or 0) + points
+        transaction2 = PointTransaction(
+            user_id=owner.id,
+            amount=points,
+            balance=owner.points,
+            description=f'完成置换：{item_title}',
+            type='exchange',
+            related_id=exchange.id
+        )
+        db.session.add(transaction2)
+    
+    return True
+
 @admin.route('/admin/exchange/<int:exchange_id>/complete', methods=['POST'])
 @login_required
 @admin_required
@@ -235,42 +280,40 @@ def complete_exchange(exchange_id):
         flash('只有已接受的申请才能标记为完成', 'danger')
         return redirect(url_for('admin.exchanges'))
     
-    existing_transaction = PointTransaction.query.filter_by(
-        related_id=exchange.id,
-        type='exchange'
-    ).first()
-    
-    if existing_transaction:
-        flash('该置换已完成并已发放积分', 'warning')
-        return redirect(url_for('admin.exchanges'))
+    item = Item.query.get(exchange.item_id)
+    item_title = item.title if item else '未知物品'
     
     exchange.status = 'completed'
     db.session.flush()
+    
+    points_awarded = award_points_for_exchange(exchange.id, 20)
     
     requester = User.query.get(exchange.requester_id)
     owner = User.query.get(exchange.owner_id)
     
     if requester:
-        requester.add_points(20, f'完成置换：{exchange.item.title}', exchange.id)
         create_notification(
             user_id=requester.id,
             title='置换完成获得积分',
-            content=f'您与用户 {owner.username if owner else "未知"} 完成了置换，获得20积分！',
+            content=f'您与用户 {owner.username if owner else "未知"} 完成了置换"{item_title}"，获得20积分！',
             type='system',
             related_id=exchange.id
         )
     
     if owner:
-        owner.add_points(20, f'完成置换：{exchange.item.title}', exchange.id)
         create_notification(
             user_id=owner.id,
             title='置换完成获得积分',
-            content=f'您与用户 {requester.username if requester else "未知"} 完成了置换，获得20积分！',
+            content=f'您与用户 {requester.username if requester else "未知"} 完成了置换"{item_title}"，获得20积分！',
             type='system',
             related_id=exchange.id
         )
     
     db.session.commit()
     
-    flash('置换已标记为完成，双方已获得积分', 'success')
+    if points_awarded:
+        flash('置换已标记为完成，双方已获得20积分', 'success')
+    else:
+        flash('置换已标记为完成', 'info')
+    
     return redirect(url_for('admin.exchanges'))
