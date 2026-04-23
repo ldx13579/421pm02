@@ -1,7 +1,7 @@
-from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app
+from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app, jsonify
 from flask_login import login_required, current_user
 from app import db
-from models import Item, Category, Favorite, ExchangeRequest, Notification, User
+from models import Item, Category, Favorite, ExchangeRequest, Notification, User, Review, Message
 import os
 from werkzeug.utils import secure_filename
 from datetime import datetime

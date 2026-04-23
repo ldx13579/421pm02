@@ -5,6 +5,17 @@ from models import User, Item, Category, ExchangeRequest, Notification
 from routes.main import admin_required
 import os
 
+def create_notification(user_id, title, content, type='system', related_id=None):
+    notification = Notification(
+        user_id=user_id,
+        title=title,
+        content=content,
+        type=type,
+        related_id=related_id
+    )
+    db.session.add(notification)
+    db.session.commit()
+
 admin = Blueprint('admin', __name__)
 
 @admin.route('/admin/dashboard')
@@ -225,7 +236,31 @@ def complete_exchange(exchange_id):
         return redirect(url_for('admin.exchanges'))
     
     exchange.status = 'completed'
+    
+    requester = exchange.requester
+    owner = exchange.owner
+    
+    if requester:
+        requester.add_points(20, f'完成置换：{exchange.item.title}', exchange.id)
+        create_notification(
+            user_id=requester.id,
+            title='置换完成获得积分',
+            content=f'您与用户 {owner.username} 完成了置换，获得20积分！',
+            type='system',
+            related_id=exchange.id
+        )
+    
+    if owner:
+        owner.add_points(20, f'完成置换：{exchange.item.title}', exchange.id)
+        create_notification(
+            user_id=owner.id,
+            title='置换完成获得积分',
+            content=f'您与用户 {requester.username} 完成了置换，获得20积分！',
+            type='system',
+            related_id=exchange.id
+        )
+    
     db.session.commit()
     
-    flash('置换已标记为完成', 'success')
+    flash('置换已标记为完成，双方已获得积分', 'success')
     return redirect(url_for('admin.exchanges'))

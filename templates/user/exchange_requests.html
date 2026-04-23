@@ -75,9 +75,19 @@
                         </div>
                         {% endif %}
                         
-                        <a href="{{ url_for('item.detail', item_id=request.item.id) }}" class="btn btn-sm btn-outline-primary">
-                            <i class="bi bi-eye"></i> 查看物品详情
-                        </a>
+                        <div class="d-flex gap-2">
+                            <a href="{{ url_for('item.detail', item_id=request.item.id) }}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                                <i class="bi bi-eye"></i> 查看物品
+                            </a>
+                            <a href="{{ url_for('user.chat', user_id=request.owner.id) }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-chat-dots"></i> 私信
+                            </a>
+                            {% if request.status == 'completed' and request.id not in reviewed_exchanges %}
+                            <a href="{{ url_for('user.review', exchange_id=request.id) }}" class="btn btn-sm btn-warning">
+                                <i class="bi bi-star"></i> 评价
+                            </a>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
                 {% endfor %}
@@ -198,10 +208,21 @@
                                     <i class="bi bi-x-lg"></i> 拒绝
                                 </button>
                             </form>
-                            {% else %}
-                            <a href="{{ url_for('item.detail', item_id=request.item.id) }}" class="btn btn-outline-primary flex-grow-1">
-                                <i class="bi bi-eye"></i> 查看物品
+                            <a href="{{ url_for('user.chat', user_id=request.requester.id) }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-chat-dots"></i>
                             </a>
+                            {% else %}
+                            <a href="{{ url_for('item.detail', item_id=request.item.id) }}" class="btn btn-sm btn-outline-primary flex-grow-1">
+                                <i class="bi bi-eye"></i> 查看
+                            </a>
+                            <a href="{{ url_for('user.chat', user_id=request.requester.id) }}" class="btn btn-sm btn-outline-secondary">
+                                <i class="bi bi-chat-dots"></i> 私信
+                            </a>
+                            {% if request.status == 'completed' and request.id not in reviewed_exchanges %}
+                            <a href="{{ url_for('user.review', exchange_id=request.id) }}" class="btn btn-sm btn-warning">
+                                <i class="bi bi-star"></i> 评价
+                            </a>
+                            {% endif %}
                             {% endif %}
                         </div>
                     </div>

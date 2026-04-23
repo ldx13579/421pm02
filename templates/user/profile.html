@@ -20,25 +20,34 @@
                 
                 <h5><i class="bi bi-list"></i> 快捷导航</h5>
                 <div class="category-list">
-                    <a href="{{ url_for('user.profile') }}" class="active">
+                    <a href="{{ url_for('user.profile') }}" class="{% if request.endpoint == 'user.profile' %}active{% endif %}">
                         <i class="bi bi-person"></i> 个人中心
                     </a>
-                    <a href="{{ url_for('user.edit_profile') }}">
+                    <a href="{{ url_for('user.edit_profile') }}" class="{% if request.endpoint == 'user.edit_profile' %}active{% endif %}">
                         <i class="bi bi-pencil"></i> 编辑资料
                     </a>
-                    <a href="{{ url_for('user.change_password') }}">
+                    <a href="{{ url_for('user.change_password') }}" class="{% if request.endpoint == 'user.change_password' %}active{% endif %}">
                         <i class="bi bi-lock"></i> 修改密码
                     </a>
-                    <a href="{{ url_for('user.my_items') }}">
+                    <a href="{{ url_for('user.my_items') }}" class="{% if request.endpoint == 'user.my_items' %}active{% endif %}">
                         <i class="bi bi-box"></i> 我的物品
                     </a>
-                    <a href="{{ url_for('user.favorites') }}">
+                    <a href="{{ url_for('user.favorites') }}" class="{% if request.endpoint == 'user.favorites' %}active{% endif %}">
                         <i class="bi bi-heart"></i> 我的收藏
                     </a>
-                    <a href="{{ url_for('user.exchange_requests') }}">
+                    <a href="{{ url_for('user.exchange_requests') }}" class="{% if request.endpoint == 'user.exchange_requests' %}active{% endif %}">
                         <i class="bi bi-arrow-left-right"></i> 置换申请
                     </a>
-                    <a href="{{ url_for('user.notifications') }}">
+                    <a href="{{ url_for('user.points') }}" class="{% if request.endpoint == 'user.points' %}active{% endif %}">
+                        <i class="bi bi-coin"></i> 我的积分
+                    </a>
+                    <a href="{{ url_for('user.messages') }}" class="{% if request.endpoint == 'user.messages' or request.endpoint == 'user.chat' %}active{% endif %}">
+                        <i class="bi bi-chat-dots"></i> 我的私信
+                    </a>
+                    <a href="{{ url_for('user.reviews') }}" class="{% if request.endpoint == 'user.reviews' %}active{% endif %}">
+                        <i class="bi bi-star"></i> 我的评价
+                    </a>
+                    <a href="{{ url_for('user.notifications') }}" class="{% if request.endpoint == 'user.notifications' %}active{% endif %}">
                         <i class="bi bi-bell"></i> 我的通知
                     </a>
                 </div>
