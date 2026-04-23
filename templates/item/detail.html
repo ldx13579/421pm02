@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}{{ item.title }} - 旧物置换平台{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('main.index') }}">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('main.search', category_id=item.category.id) }}">{{ item.category.name }}</a></li>
+            <li class="breadcrumb-item active">{{ item.title }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-lg-7 mb-4">
+            <div class="card p-4">
+                <div class="mb-4">
+                    <img src="{{ get_item_image_url(item.image) }}" 
+                         class="item-detail-img" alt="{{ item.title }}">
+                </div>
+                
+                <div class="d-flex align-items-center mb-3">
+                    <img src="{{ get_avatar_url(item.owner.avatar) }}" 
+                         class="avatar-md me-3" alt="{{ item.owner.username }}">
+                    <div>
+                        <h5 class="mb-1">{{ item.owner.username }}</h5>
+                        <small class="text-muted">
+                            <i class="bi bi-calendar"></i> 加入于 {{ item.owner.created_at.strftime('%Y-%m-%d') }}
+                        </small>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-5">
+            <div class="card p-4">
+                <div class="mb-3">
+                    <span class="category-badge mb-2 d-inline-block">{{ item.category.name }}</span>
+                    <h2 class="fw-bold">{{ item.title }}</h2>
+                </div>
+                
+                <div class="mb-4">
+                    <div class="d-flex align-items-center gap-3 text-muted mb-3">
+                        <span><i class="bi bi-eye"></i> {{ item.views }} 次浏览</span>
+                        <span><i class="bi bi-clock"></i> {{ item.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        {% if item.location %}
+                        <span><i class="bi bi-geo-alt"></i> {{ item.location }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <span class="status-badge 
+                            {% if item.status == 'available' %}status-available
+                            {% elif item.status == 'pending' %}status-pending
+                            {% elif item.status == 'offline' %}status-offline
+                            {% else %}status-exchanged{% endif %}">
+                            {% if item.status == 'available' %}可置换
+                            {% elif item.status == 'pending' %}待审核
+                            {% elif item.status == 'offline' %}已下架
+                            {% else %}已置换{% endif %}
+                        </span>
+                        {% if not item.is_approved %}
+                        <span class="status-badge status-pending ms-2">待审核</span>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                <hr>
+                
+                <div class="mb-4">
+                    <h5 class="fw-bold mb-3">物品描述</h5>
+                    <p class="text-muted" style="white-space: pre-wrap;">{{ item.description }}</p>
+                </div>
+                
+                {% if item.exchange_wish %}
+                <div class="mb-4 p-3 bg-light rounded">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-heart text-danger"></i> 想换</h6>
+                    <p class="mb-0 text-muted">{{ item.exchange_wish }}</p>
+                </div>
+                {% endif %}
+                
+                <hr>
+                
+                {% if current_user.is_authenticated %}
+                    {% if item.owner_id == current_user.id %}
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('item.edit', item_id=item.id) }}" class="btn btn-primary">
+                            <i class="bi bi-pencil"></i> 编辑物品
+                        </a>
+                        {% if item.status == 'available' %}
+                        <form action="{{ url_for('item.offline', item_id=item.id) }}" method="POST">
+                            <button type="submit" class="btn btn-secondary w-100">
+                                <i class="bi bi-eye-slash"></i> 下架物品
+                            </button>
+                        </form>
+                        {% elif item.status == 'offline' %}
+                        <form action="{{ url_for('item.online', item_id=item.id) }}" method="POST">
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="bi bi-eye"></i> 上架物品
+                            </button>
+                        </form>
+                        {% endif %}
+                        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                            <i class="bi bi-trash"></i> 删除物品
+                        </button>
+                    </div>
+                    {% else %}
+                        {% if item.status == 'available' and item.is_approved %}
+                        <div class="d-grid gap-2">
+                            <a href="{{ url_for('item.exchange', item_id=item.id) }}" class="btn btn-primary btn-lg">
+                                <i class="bi bi-arrow-left-right"></i> 发起置换
+                            </a>
+                            
+                            <form action="{{ url_for('item.toggle_favorite', item_id=item.id) }}" method="POST">
+                                <button type="submit" class="btn {% if is_favorited %}btn-outline-danger{% else %}btn-outline-secondary{% endif %} w-100">
+                                    {% if is_favorited %}
+                                    <i class="bi bi-heart-fill"></i> 已收藏
+                                    {% else %}
+                                    <i class="bi bi-heart"></i> 收藏物品
+                                    {% endif %}
+                                </button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-warning text-center">
+                            <i class="bi bi-exclamation-triangle"></i> 
+                            该物品当前不可置换
+                        </div>
+                        {% endif %}
+                    {% endif %}
+                {% else %}
+                <div class="d-grid gap-2">
+                    <div class="alert alert-info text-center">
+                        <i class="bi bi-info-circle"></i> 
+                        请<a href="{{ url_for('main.login') }}" class="alert-link">登录</a>后进行操作
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+
+{% if current_user.is_authenticated and item.owner_id == current_user.id %}
+<div class="modal fade" id="deleteModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">确认删除</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <p>确定要删除物品"<strong>{{ item.title }}</strong>"吗？</p>
+                <p class="text-muted small">此操作不可恢复。</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                <form action="{{ url_for('item.delete', item_id=item.id) }}" method="POST">
+                    <button type="submit" class="btn btn-danger">确认删除</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endblock %}

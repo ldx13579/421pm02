@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+
+{% block title %}我的积分 - 旧物置换平台{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="row">
+        <div class="col-lg-3 mb-4">
+            <div class="sidebar">
+                <div class="text-center mb-4">
+                    <img src="{{ get_avatar_url(current_user.avatar) }}" 
+                         class="avatar-lg mb-3" alt="{{ current_user.username }}">
+                    <h5 class="fw-bold">{{ current_user.username }}</h5>
+                    <small class="text-muted">
+                        <i class="bi bi-calendar"></i> 加入于 {{ current_user.created_at.strftime('%Y-%m-%d') }}
+                    </small>
+                </div>
+                
+                <hr>
+                
+                <h5><i class="bi bi-list"></i> 快捷导航</h5>
+                <div class="category-list">
+                    <a href="{{ url_for('user.profile') }}" class="{% if request.endpoint == 'user.profile' %}active{% endif %}">
+                        <i class="bi bi-person"></i> 个人中心
+                    </a>
+                    <a href="{{ url_for('user.edit_profile') }}" class="{% if request.endpoint == 'user.edit_profile' %}active{% endif %}">
+                        <i class="bi bi-pencil"></i> 编辑资料
+                    </a>
+                    <a href="{{ url_for('user.change_password') }}" class="{% if request.endpoint == 'user.change_password' %}active{% endif %}">
+                        <i class="bi bi-lock"></i> 修改密码
+                    </a>
+                    <a href="{{ url_for('user.my_items') }}" class="{% if request.endpoint == 'user.my_items' %}active{% endif %}">
+                        <i class="bi bi-box"></i> 我的物品
+                    </a>
+                    <a href="{{ url_for('user.favorites') }}" class="{% if request.endpoint == 'user.favorites' %}active{% endif %}">
+                        <i class="bi bi-heart"></i> 我的收藏
+                    </a>
+                    <a href="{{ url_for('user.exchange_requests') }}" class="{% if request.endpoint == 'user.exchange_requests' %}active{% endif %}">
+                        <i class="bi bi-arrow-left-right"></i> 置换申请
+                    </a>
+                    <a href="{{ url_for('user.points') }}" class="active">
+                        <i class="bi bi-coin"></i> 我的积分
+                    </a>
+                    <a href="{{ url_for('user.messages') }}" class="{% if request.endpoint == 'user.messages' or request.endpoint == 'user.chat' %}active{% endif %}">
+                        <i class="bi bi-chat-dots"></i> 我的私信
+                    </a>
+                    <a href="{{ url_for('user.reviews') }}" class="{% if request.endpoint == 'user.reviews' %}active{% endif %}">
+                        <i class="bi bi-star"></i> 我的评价
+                    </a>
+                    <a href="{{ url_for('user.notifications') }}" class="{% if request.endpoint == 'user.notifications' %}active{% endif %}">
+                        <i class="bi bi-bell"></i> 我的通知
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            <div class="row mb-4">
+                <div class="col-md-6 mb-3">
+                    <div class="card bg-primary text-white p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="opacity-75">当前积分</h6>
+                                <h2 class="fw-bold mb-0">{{ points }}</h2>
+                            </div>
+                            <i class="bi bi-coin" style="font-size: 3rem; opacity: 0.5;"></i>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6 mb-3">
+                    <div class="card bg-warning text-white p-4">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="opacity-75">信用等级</h6>
+                                <h2 class="fw-bold mb-0">{{ credit_level }}</h2>
+                                <small>信用分: {{ credit_score }}</small>
+                            </div>
+                            <i class="bi bi-star" style="font-size: 3rem; opacity: 0.5;"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="card p-4 mb-4">
+                <div class="alert alert-info">
+                    <i class="bi bi-info-circle"></i> 
+                    <strong>积分说明：</strong>
+                    每完成一次置换可获得20积分，积分可用于提升信用等级。信用等级越高，在平台上的信誉度越高。
+                </div>
+            </div>
+            
+            <div class="card p-4">
+                <h5 class="fw-bold mb-4">
+                    <i class="bi bi-clock-history text-primary"></i> 积分记录
+                </h5>
+                
+                {% if transactions.items %}
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>时间</th>
+                                <th>变动</th>
+                                <th>余额</th>
+                                <th>说明</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for transaction in transactions.items %}
+                            <tr>
+                                <td>
+                                    <small class="text-muted">
+                                        {{ transaction.created_at.strftime('%Y-%m-%d %H:%M') }}
+                                    </small>
+                                </td>
+                                <td>
+                                    {% if transaction.amount > 0 %}
+                                    <span class="text-success fw-bold">+{{ transaction.amount }}</span>
+                                    {% else %}
+                                    <span class="text-danger fw-bold">{{ transaction.amount }}</span>
+                                    {% endif %}
+                                </td>
+                                <td class="fw-bold">{{ transaction.balance }}</td>
+                                <td>
+                                    <small class="text-muted">{{ transaction.description or '-' }}</small>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                
+                {% if transactions.pages > 1 %}
+                <nav class="mt-4">
+                    <ul class="pagination justify-content-center">
+                        {% if transactions.has_prev %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('user.points', page=transactions.prev_num) }}">
+                                <i class="bi bi-chevron-left"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                        
+                        {% for page_num in transactions.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                            {% if page_num %}
+                                {% if transactions.page == page_num %}
+                                <li class="page-item active">
+                                    <span class="page-link">{{ page_num }}</span>
+                                </li>
+                                {% else %}
+                                <li class="page-item">
+                                    <a class="page-link" href="{{ url_for('user.points', page=page_num) }}">{{ page_num }}</a>
+                                </li>
+                                {% endif %}
+                            {% else %}
+                                <li class="page-item disabled"><span class="page-link">...</span></li>
+                            {% endif %}
+                        {% endfor %}
+                        
+                        {% if transactions.has_next %}
+                        <li class="page-item">
+                            <a class="page-link" href="{{ url_for('user.points', page=transactions.next_num) }}">
+                                <i class="bi bi-chevron-right"></i>
+                            </a>
+                        </li>
+                        {% endif %}
+                    </ul>
+                </nav>
+                {% endif %}
+                
+                {% else %}
+                <div class="empty-state">
+                    <i class="bi bi-coin"></i>
+                    <h5 class="mt-3">暂无积分记录</h5>
+                    <p class="text-muted">完成置换后即可获得积分</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
