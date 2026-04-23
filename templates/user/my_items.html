@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}我的物品 - 旧物置换平台{% endblock %}
+
+{% block content %}
+<section class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3 class="fw-bold">
+            <i class="bi bi-box text-primary"></i> 我的物品
+        </h3>
+        <a href="{{ url_for('item.publish') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> 发布新物品
+        </a>
+    </div>
+    
+    {% if items.total > 0 %}
+    <div class="row g-4">
+        {% for item in items.items %}
+        <div class="col-lg-4 col-md-6">
+            <div class="card h-100">
+                <div class="position-relative">
+                    <img src="{{ get_item_image_url(item.image) }}" 
+                         class="card-img-top" style="height: 200px; object-fit: cover;" alt="{{ item.title }}">
+                    <div class="position-absolute top-2 start-2">
+                        <span class="status-badge 
+                            {% if item.status == 'available' %}status-available
+                            {% elif item.status == 'offline' %}status-offline
+                            {% else %}status-exchanged{% endif %}">
+                            {% if item.status == 'available' %}可置换
+                            {% elif item.status == 'offline' %}已下架
+                            {% else %}已置换{% endif %}
+                        </span>
+                        {% if not item.is_approved %}
+                        <span class="status-badge status-pending ms-1">待审核</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-body">
+                    <h5 class="card-title">
+                        <a href="{{ url_for('item.detail', item_id=item.id) }}" class="text-decoration-none text-dark">
+                            {{ item.title }}
+                        </a>
+                    </h5>
+                    <p class="text-muted small mb-2">
+                        <i class="bi bi-tag"></i> {{ item.category.name }}
+                        &nbsp;|&nbsp;
+                        <i class="bi bi-eye"></i> {{ item.views }}
+                    </p>
+                    <p class="card-text text-muted" style="font-size: 0.9rem;">
+                        {{ item.description[:80] }}{% if item.description|length > 80 %}...{% endif %}
+                    </p>
+                    <p class="text-muted small mb-0">
+                        <i class="bi bi-calendar"></i> {{ item.created_at.strftime('%Y-%m-%d') }}
+                    </p>
+                </div>
+                <div class="card-footer bg-transparent">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('item.edit', item_id=item.id) }}" class="btn btn-sm btn-primary">
+                            <i class="bi bi-pencil"></i> 编辑
+                        </a>
+                        <div class="btn-group">
+                            {% if item.status == 'available' and item.is_approved %}
+                            <form action="{{ url_for('item.offline', item_id=item.id) }}" method="POST" class="flex-grow-1">
+                                <button type="submit" class="btn btn-sm btn-secondary w-100">
+                                    <i class="bi bi-eye-slash"></i> 下架
+                                </button>
+                            </form>
+                            {% elif item.status == 'offline' and item.is_approved %}
+                            <form action="{{ url_for('item.online', item_id=item.id) }}" method="POST" class="flex-grow-1">
+                                <button type="submit" class="btn btn-sm btn-success w-100">
+                                    <i class="bi bi-eye"></i> 上架
+                                </button>
+                            </form>
+                            {% endif %}
+                            <button type="button" class="btn btn-sm btn-outline-danger" 
+                                    data-bs-toggle="modal" data-bs-target="#deleteModal{{ item.id }}">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="modal fade" id="deleteModal{{ item.id }}" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">确认删除</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p>确定要删除物品"<strong>{{ item.title }}</strong>"吗？</p>
+                        <p class="text-muted small">此操作不可恢复。</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                        <form action="{{ url_for('item.delete', item_id=item.id) }}" method="POST">
+                            <button type="submit" class="btn btn-danger">确认删除</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if items.pages > 1 %}
+    <nav class="mt-5">
+        <ul class="pagination justify-content-center">
+            {% if items.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('user.my_items', page=items.prev_num) }}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for page_num in items.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+                {% if page_num %}
+                    {% if items.page == page_num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('user.my_items', page=page_num) }}">{{ page_num }}</a>
+                    </li>
+                    {% endif %}
+                {% else %}
+                <li class="page-item disabled">
+                    <span class="page-link">...</span>
+                </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if items.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('user.my_items', page=items.next_num) }}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-inbox"></i>
+        <h4>暂无物品</h4>
+        <p>您还没有发布任何物品</p>
+        <a href="{{ url_for('item.publish') }}" class="btn btn-primary">
+            <i class="bi bi-plus-circle"></i> 发布第一个物品
+        </a>
+    </div>
+    {% endif %}
+</section>
+{% endblock %}
