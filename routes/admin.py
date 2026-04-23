@@ -1,7 +1,7 @@
 from flask import Blueprint, render_template, redirect, url_for, request, flash, current_app
 from flask_login import login_required, current_user
 from app import db
-from models import User, Item, Category, ExchangeRequest, Notification
+from models import User, Item, Category, ExchangeRequest, Notification, PointTransaction
 from routes.main import admin_required
 import os
 
@@ -235,17 +235,27 @@ def complete_exchange(exchange_id):
         flash('只有已接受的申请才能标记为完成', 'danger')
         return redirect(url_for('admin.exchanges'))
     
-    exchange.status = 'completed'
+    existing_transaction = PointTransaction.query.filter_by(
+        related_id=exchange.id,
+        type='exchange'
+    ).first()
     
-    requester = exchange.requester
-    owner = exchange.owner
+    if existing_transaction:
+        flash('该置换已完成并已发放积分', 'warning')
+        return redirect(url_for('admin.exchanges'))
+    
+    exchange.status = 'completed'
+    db.session.flush()
+    
+    requester = User.query.get(exchange.requester_id)
+    owner = User.query.get(exchange.owner_id)
     
     if requester:
         requester.add_points(20, f'完成置换：{exchange.item.title}', exchange.id)
         create_notification(
             user_id=requester.id,
             title='置换完成获得积分',
-            content=f'您与用户 {owner.username} 完成了置换，获得20积分！',
+            content=f'您与用户 {owner.username if owner else "未知"} 完成了置换，获得20积分！',
             type='system',
             related_id=exchange.id
         )
@@ -255,7 +265,7 @@ def complete_exchange(exchange_id):
         create_notification(
             user_id=owner.id,
             title='置换完成获得积分',
-            content=f'您与用户 {requester.username} 完成了置换，获得20积分！',
+            content=f'您与用户 {requester.username if requester else "未知"} 完成了置换，获得20积分！',
             type='system',
             related_id=exchange.id
         )

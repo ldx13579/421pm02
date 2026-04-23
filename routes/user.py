@@ -9,12 +9,30 @@ from datetime import datetime, timedelta
 from sqlalchemy import or_, and_
 
 EMAIL_REGEX = re.compile(r'^[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+$')
+MESSAGE_MAX_LENGTH = 500
+
+SENSITIVE_WORDS = [
+    '广告', '推销', '赌博', '色情', '暴力', '诈骗', '传销',
+    '办证', '刻章', '代开', '发票', '贷款', '赌博', '色情',
+    'fuck', 'shit', 'bitch', 'asshole', 'cunt', 'dick',
+    '傻逼', '傻逼', '草泥马', '卧槽', '尼玛', '你妈',
+    '去死', '滚蛋', '垃圾', '杂种', '操你', '日你'
+]
 
 user = Blueprint('user', __name__)
 
 def allowed_file(filename):
     ALLOWED_EXTENSIONS = {'png', 'jpg', 'jpeg', 'gif'}
     return '.' in filename and filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
+
+def contains_sensitive_word(text):
+    if not text:
+        return False
+    text_lower = text.lower()
+    for word in SENSITIVE_WORDS:
+        if word.lower() in text_lower:
+            return True
+    return False
 
 @user.route('/profile')
 @login_required
@@ -196,6 +214,14 @@ def chat(user_id):
     if request.method == 'POST':
         content = request.form.get('content', '').strip()
         if content:
+            if len(content) > MESSAGE_MAX_LENGTH:
+                flash(f'消息内容不能超过{MESSAGE_MAX_LENGTH}字', 'danger')
+                return redirect(url_for('user.chat', user_id=user_id))
+            
+            if contains_sensitive_word(content):
+                flash('消息内容包含敏感词，请修改后重新发送', 'danger')
+                return redirect(url_for('user.chat', user_id=user_id))
+            
             exchange_id = request.form.get('exchange_id', type=int)
             
             message = Message(
@@ -225,15 +251,19 @@ def chat(user_id):
     ).update({'is_read': True})
     db.session.commit()
     
-    messages = Message.query.filter(
+    page = request.args.get('page', 1, type=int)
+    messages_query = Message.query.filter(
         or_(
             and_(Message.sender_id == current_user.id, Message.receiver_id == user_id),
             and_(Message.sender_id == user_id, Message.receiver_id == current_user.id)
         )
-    ).order_by(Message.created_at.asc()).all()
+    ).order_by(Message.created_at.asc())
+    
+    messages_paginated = messages_query.paginate(page=page, per_page=50)
     
     return render_template('user/chat.html', 
-                          messages=messages, 
+                          messages=messages_paginated.items, 
+                          pagination=messages_paginated,
                           other_user=other_user)
 
 @user.route('/messages/unread_count')
@@ -265,9 +295,11 @@ def review(exchange_id):
         return redirect(url_for('user.exchange_requests'))
     
     if current_user.id == exchange.requester_id:
-        reviewee = exchange.owner
+        reviewee_id = exchange.owner_id
     else:
-        reviewee = exchange.requester
+        reviewee_id = exchange.requester_id
+    
+    reviewee = User.query.get(reviewee_id)
     
     if request.method == 'POST':
         rating = request.form.get('rating', type=int)
@@ -277,28 +309,42 @@ def review(exchange_id):
             flash('请选择有效的评分', 'danger')
             return redirect(url_for('user.review', exchange_id=exchange_id))
         
-        review = Review(
-            exchange_id=exchange_id,
-            reviewer_id=current_user.id,
-            reviewee_id=reviewee.id,
-            rating=rating,
-            comment=comment
-        )
-        db.session.add(review)
-        db.session.commit()
+        if len(comment) > 500:
+            flash('评价内容不能超过500字', 'danger')
+            return redirect(url_for('user.review', exchange_id=exchange_id))
         
-        reviewee.update_credit_score()
-        db.session.commit()
+        if contains_sensitive_word(comment):
+            flash('评价内容包含敏感词，请修改后重新提交', 'danger')
+            return redirect(url_for('user.review', exchange_id=exchange_id))
         
-        notification = Notification(
-            user_id=reviewee.id,
-            title='收到新评价',
-            content=f'用户 {current_user.username} 对您进行了评价，评分：{rating}星',
-            type='review',
-            related_id=exchange_id
-        )
-        db.session.add(notification)
-        db.session.commit()
+        try:
+            review = Review(
+                exchange_id=exchange_id,
+                reviewer_id=current_user.id,
+                reviewee_id=reviewee_id,
+                rating=rating,
+                comment=comment
+            )
+            db.session.add(review)
+            db.session.commit()
+        except Exception as e:
+            db.session.rollback()
+            flash('您已评价过此置换', 'warning')
+            return redirect(url_for('user.exchange_requests'))
+        
+        if reviewee:
+            reviewee.update_credit_score()
+            db.session.commit()
+            
+            notification = Notification(
+                user_id=reviewee.id,
+                title='收到新评价',
+                content=f'用户 {current_user.username} 对您进行了评价，评分：{rating}星',
+                type='review',
+                related_id=exchange_id
+            )
+            db.session.add(notification)
+            db.session.commit()
         
         flash('评价提交成功', 'success')
         return redirect(url_for('user.exchange_requests'))
